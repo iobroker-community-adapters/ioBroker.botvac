@@ -307,7 +307,7 @@ adapter.on('stateChange', function (id, state) {
                 allRobots[robotName].getSchedule(true, function (error, schedule) {
                     if (error || !schedule) {
                         adapter.log.warn('could not update robot ' + robotName);
-                        adapter.setState(robotName + '.status.reachable', true, false);
+                        setReachable(robotName, false);
                         return;
                     }
                     //we have to send to the robot the whole existing schedule with our changes
@@ -531,6 +531,11 @@ function update() {
     }
 }
 
+function setReachable(robotName, reachable) {
+    adapter.setState(robotName + '.status.reachable', reachable, true);
+    adapter.setState(robotName + '.status.unreachable', !reachable, true);
+}
+
 function updateRobot(robot, callback) {
     if (!init) {
         return;
@@ -538,7 +543,7 @@ function updateRobot(robot, callback) {
     robot.getState(function (error, state) {
         if (error || !state) {
             adapter.log.warn('could not update robot ' + robot.name);
-            adapter.setState(robot.name + '.status.reachable', true, false);
+            setReachable(robot.name, false);
             restart(pollInterval);
             if (typeof callback === 'function') {
                 callback('could not update robot' + robot.name);
@@ -546,7 +551,7 @@ function updateRobot(robot, callback) {
             return;
         }
         adapter.log.debug('robot: ' + JSON.stringify(robot) + '\n' + ' state:' + JSON.stringify(state));
-        adapter.setState(robot.name + '.status.reachable', true, true);
+        setReachable(robot.name, true);
         adapter.setState(robot.name + '.status.lastResult', state.result, true);
         adapter.setState(robot.name + '.status.error', state.error, true);
         adapter.setState(robot.name + '.status.alert', state.alert, true);
@@ -605,7 +610,7 @@ function updateRobot(robot, callback) {
     robot.getSchedule(true, function (error, state) {
         if (error || !state) {
             adapter.log.warn('could not update robot ' + robot.name);
-            adapter.setState(robot.name + '.status.reachable', true, false);
+            setReachable(robot.name, false);
             restart(pollInterval);
             if (typeof callback === 'function') {
                 callback('could not update robot' + robot.name);
@@ -673,6 +678,15 @@ function prepareRobotsStructure(robots, devices, callback) {
                                     write: false,
                                     def: false,
                                     role: 'indicator.reachable',
+                                },
+                            },
+                            unreachable: {
+                                common: {
+                                    type: 'boolean',
+                                    read: true,
+                                    write: false,
+                                    def: true,
+                                    role: 'indicator.maintenance.unreach',
                                 },
                             },
                             lastResult: statusROStringText,
