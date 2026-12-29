@@ -35,8 +35,7 @@
 -->
 
 ### **WORK IN PROGRESS**
-- (copilot) Adapter requires node.js >= 22.19.0 now
-- (copilot) Adapter requires node.js >= 22 now
+- (copilot) Adapter requires node.js >= 22.22.2 now
 - (copilot) Adapter requires admin >= 7.7.22 now
 - (copilot) Added state `status.unreachable` with role `indicator.maintenance.unreach` [#415]
 - Fixed: `status.reachable` was set to true with ack=false when the robot could not be reached
